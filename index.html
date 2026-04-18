@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deshpande Group — Production Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0D1B2A;--navy2:#162336;
+  --fc:#1565C0;--fc-lt:#E3F2FD;--fc-dk:#0D47A1;
+  --sa:#6A1B9A;--sa-lt:#F3E5F5;--sa-dk:#4A148C;
+  --de:#00695C;--de-lt:#E0F2F1;--de-dk:#004D40;
+  --mg:#BF360C;--mg-lt:#FBE9E7;--mg-dk:#870000;
+  --ok:#2E7D32;--warn:#E65100;
+  --bdr:#E0E7EF;--bg:#F4F7FB;--wh:#fff;
+  --tx:#0D1B2A;--tx2:#4A5568;--tx3:#90A4AE;
+  --r:12px;--rs:8px;--sh:0 2px 8px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+.nav{background:var(--navy);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:300}
+.brand{font-size:15px;font-weight:600;color:#fff}.brand span{color:#64B5F6}
+.nav-r{display:flex;align-items:center;gap:10px}
+.nbadge{font-size:11px;padding:3px 11px;border-radius:20px;font-weight:600}
+.bsm{background:rgba(255,255,255,.13);border:none;color:#fff;font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:inherit}
+.bsm:hover{background:rgba(255,255,255,.23)}
+.sync-status{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:500}
+.sync-ok{background:#C8E6C9;color:#1B5E20}
+.sync-saving{background:#FFF9C4;color:#7B6500}
+.sync-err{background:#FFEBEE;color:#C62828}
+.screen{display:none;padding:18px;max-width:1200px;margin:0 auto}
+.screen.on{display:block}
+/* HOME */
+.hero{text-align:center;padding:28px 0 22px}
+.hero h1{font-size:24px;font-weight:600}.hero p{color:var(--tx2);font-size:13px;margin-top:4px}
+.home-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.hp-card{background:var(--wh);border-radius:var(--rs);padding:10px 14px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px}
+.hp-card .pct-big{font-size:22px;font-weight:600;min-width:46px}
+.hp-info{flex:1}.hp-info .sn{font-size:11px;font-weight:500;color:var(--tx2)}
+.hp-track{height:5px;background:#E0E7EF;border-radius:3px;margin-top:4px;overflow:hidden}
+.hp-fill{height:5px;border-radius:3px;transition:width .4s}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.scard{background:var(--wh);border:1.5px solid var(--bdr);border-radius:var(--r);padding:18px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:var(--sh)}
+.scard:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.1)}
+.scard .ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:11px}
+.scard h3{font-size:14px;font-weight:600;margin-bottom:3px}
+.scard p{font-size:11px;color:var(--tx2);line-height:1.5}
+.scard .lk{font-size:10px;margin-top:9px;padding:3px 9px;border-radius:9px;display:inline-block;font-weight:600}
+.dbtn{background:var(--navy);border-radius:var(--r);padding:14px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh);margin-bottom:14px}
+.dbtn:hover{background:var(--navy2)}
+.dbtn h3{color:#fff;font-size:14px;font-weight:600}.dbtn p{color:#90CAF9;font-size:11px;margin-top:2px}
+.dbtn .arr{color:#64B5F6;font-size:22px}
+/* SETUP BANNER */
+.setup-banner{background:#FFF9C4;border:1.5px solid #F9A825;border-radius:var(--r);padding:14px 18px;margin-bottom:16px}
+.setup-banner h3{font-size:14px;font-weight:600;color:#7B6500;margin-bottom:6px}
+.setup-banner p{font-size:12px;color:#5D4037;line-height:1.6}
+.setup-banner input{width:100%;padding:9px 12px;border:1.5px solid #F9A825;border-radius:var(--rs);font-family:'DM Mono',monospace;font-size:12px;margin:8px 0;outline:none;background:var(--wh)}
+.setup-banner button{padding:8px 18px;background:#F9A825;border:none;border-radius:var(--rs);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;color:#212121}
+/* LOGIN */
+.lwrap{max-width:380px;margin:36px auto}
+.lcard{background:var(--wh);border-radius:var(--r);padding:28px;box-shadow:var(--sh)}
+.lcard .lic{font-size:38px;text-align:center;margin-bottom:13px}
+.lcard h2{font-size:18px;font-weight:600;text-align:center;margin-bottom:3px}
+.lcard .sub{text-align:center;color:var(--tx2);font-size:12px;margin-bottom:20px}
+.lcard input{width:100%;padding:11px;border:1.5px solid var(--bdr);border-radius:var(--rs);font-family:'DM Mono',monospace;font-size:18px;letter-spacing:7px;text-align:center;margin-bottom:10px;outline:none;color:var(--tx);background:var(--bg)}
+.lcard input:focus{border-color:var(--fc)}
+.lerr{color:#C62828;font-size:12px;text-align:center;margin-bottom:8px;background:#FFEBEE;padding:7px;border-radius:6px;display:none}
+.bprimary{width:100%;padding:11px;border:none;border-radius:var(--rs);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#fff}
+.bback{width:100%;padding:9px;border:1.5px solid var(--bdr);border-radius:var(--rs);font-family:inherit;font-size:12px;cursor:pointer;background:none;color:var(--tx2);margin-top:8px}
+.bback:hover{background:var(--bg)}
+/* TRACKER */
+.trkhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.trkhead h2{font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sec-prog-bar{background:var(--wh);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;box-shadow:var(--sh);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.spb-pct{font-size:28px;font-weight:600;min-width:60px}
+.spb-info{flex:1}.spb-label{font-size:12px;color:var(--tx2);margin-bottom:5px}
+.spb-track{height:10px;background:#E0E7EF;border-radius:5px;overflow:hidden}
+.spb-fill{height:10px;border-radius:5px;transition:width .3s}
+.spb-stats{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
+.spb-stat{font-size:11px;color:var(--tx2)}.spb-stat b{color:var(--tx);font-weight:600}
+.cat-blk{margin-bottom:20px}
+.cat-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;padding:5px 12px;border-radius:var(--rs);display:inline-block;margin-bottom:7px}
+.tblwrap{overflow-x:auto;border-radius:var(--r);box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;background:var(--wh);font-size:11.5px;min-width:600px}
+thead tr{background:var(--navy)}
+th{padding:9px 8px;color:#fff;font-weight:500;font-size:10px;text-align:center;white-space:nowrap}
+th.mth{text-align:left;padding-left:12px;min-width:170px}
+.phlbl{font-size:8px;opacity:.7;display:block;letter-spacing:.06em;margin-bottom:1px}
+td{padding:7px 8px;border-bottom:1px solid #F0F4F8;text-align:center;vertical-align:middle}
+td.mtd{text-align:left;padding-left:12px;font-weight:500;color:var(--tx);font-size:12px}
+tr:last-child td{border:none}
+tr:hover td{background:#FAFBFD}
+input[type=number]{width:72px;padding:4px 6px;border:1.5px solid var(--bdr);border-radius:6px;font-family:'DM Mono',monospace;font-size:11px;text-align:center;outline:none;background:var(--bg);color:var(--tx)}
+input[type=date]{width:108px;padding:4px 6px;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:11px;outline:none;background:var(--bg);color:var(--tx)}
+input[type=number]:focus,input[type=date]:focus{border-color:var(--fc);background:var(--wh)}
+select.ss{padding:4px 7px;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:11px;background:var(--bg);color:var(--tx);cursor:pointer;outline:none}
+textarea.ri{width:120px;padding:4px 6px;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:11px;background:var(--bg);color:var(--tx);resize:none;height:34px;outline:none}
+.row-pct{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px}
+.rp-num{font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+.rp-bar{width:36px;height:4px;background:#E0E7EF;border-radius:2px;overflow:hidden}
+.rp-fill{height:4px;border-radius:2px;transition:width .3s}
+.savebar{background:var(--wh);border-top:1.5px solid var(--bdr);padding:11px 18px;display:flex;align-items:center;justify-content:space-between;margin-top:18px;border-radius:var(--r);box-shadow:var(--sh);position:sticky;bottom:10px}
+.si{font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:8px}
+.bsave{padding:9px 22px;border:none;border-radius:var(--rs);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
+/* MANAGER */
+.mtabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.mtab{padding:7px 15px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--bdr);background:var(--wh);color:var(--tx2);transition:all .15s}
+.mtab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* DASHBOARD */
+.kpirow{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--wh);border-radius:var(--r);padding:14px 10px;box-shadow:var(--sh);text-align:center}
+.kpi .num{font-size:26px;font-weight:600;line-height:1}
+.kpi .lbl{font-size:10px;color:var(--tx2);margin-top:5px}
+.ssumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:22px}
+.ssum{background:var(--wh);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.ssum-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ssum-hd .sico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ssum-hd h3{font-size:14px;font-weight:600;flex:1}
+.ssum-hd .pctbig{font-size:18px;font-weight:700}
+.ptrack{height:8px;background:#E0E7EF;border-radius:4px;margin-bottom:12px;overflow:hidden}
+.pfill{height:8px;border-radius:4px;transition:width .4s}
+.crow{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #F4F7FB}
+.crow:last-child{border:none}
+.crow .cl{color:var(--tx2)}.crow .cv{font-weight:600}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.mstat{background:var(--bg);border-radius:6px;padding:7px;text-align:center}
+.mstat .mv{font-size:16px;font-weight:600}.mstat .ml{font-size:9px;color:var(--tx2);margin-top:2px}
+.dsec{margin-bottom:26px}
+.dsec-title{font-size:12px;font-weight:700;padding:6px 12px;border-radius:var(--rs);display:inline-flex;align-items:center;gap:6px;margin-bottom:10px}
+.dtblwrap{overflow-x:auto;border-radius:var(--rs);border:1px solid var(--bdr)}
+.dtbl{width:100%;border-collapse:collapse;font-size:11px;min-width:500px}
+.dtbl th{background:var(--bg);padding:6px 10px;text-align:center;font-size:10px;font-weight:600;color:var(--tx2);letter-spacing:.04em;border-bottom:1px solid var(--bdr);white-space:nowrap}
+.dtbl th:first-child{text-align:left}
+.dtbl td{padding:6px 10px;border-bottom:1px solid #F4F7FB;color:var(--tx);text-align:center;vertical-align:middle}
+.dtbl td:first-child{text-align:left;font-weight:500;font-size:11px;min-width:160px}
+.dtbl tr:last-child td{border:none}
+.dtbl tr:hover td{background:#FAFBFD}
+.nv{font-family:'DM Mono',monospace;font-size:11px}
+.dv{font-size:10px;color:var(--tx2)}
+.ev{color:var(--tx3);font-size:10px}
+.pill{font-size:9px;padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}
+.pp{background:#ECEFF1;color:#546E7A}.pi{background:#FFF9C4;color:#7B6500}
+.pd{background:#C8E6C9;color:#1B5E20}.pds{background:#E3F2FD;color:#0D47A1}
+.flow-bx{background:var(--wh);border-radius:var(--r);padding:14px 18px;box-shadow:var(--sh);margin-bottom:18px}
+.flow-bx h3{font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:10px;letter-spacing:.04em}
+.flowr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fn{background:var(--bg);border-radius:var(--rs);padding:8px 14px;font-size:12px;font-weight:500;border:1.5px solid var(--bdr);line-height:1.5}
+.fa{color:var(--tx3);font-size:16px}
+.ld{text-align:center;padding:40px;color:var(--tx2)}
+.spin{width:26px;height:26px;border:3px solid var(--bdr);border-top-color:var(--fc);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="brand">Deshpande <span>Tracker</span></div>
+  <div class="nav-r" id="navr" style="display:none">
+    <span class="sync-status" id="sync-lbl">⬤ Ready</span>
+    <span class="nbadge" id="nbadge"></span>
+    <button class="bsm" onclick="logout()">🔒 Exit</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen on" id="s-home">
+  <div class="hero"><h1>Production Tracker</h1><p>Login to your section or open the Summary Dashboard</p></div>
+
+  <!-- Setup banner — shown until URL is configured -->
+  <div class="setup-banner" id="setup-banner">
+    <h3>⚙️ One-time Setup — Paste your Google Apps Script URL</h3>
+    <p>After deploying the Apps Script, paste the Web App URL here. This connects all 4 phones to the same shared Google Sheet.</p>
+    <input type="text" id="setup-url" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+    <button onclick="saveScriptUrl()">Connect to Google Sheets ✓</button>
+    <p style="margin-top:8px;font-size:11px;color:#888">Don't have the URL yet? Scroll up and follow the 5 setup steps. Until then the app works offline with local save.</p>
+  </div>
+
+  <div class="home-progress" id="home-progress"></div>
+
+  <div class="sgrid">
+    <div class="scard" onclick="openLogin('factory')">
+      <div class="ico" style="background:var(--fc-lt)">🏭</div>
+      <h3 style="color:var(--fc-dk)">Factory</h3>
+      <p>Order, receive, QC and dispatch raw material to Sachin Sir</p>
+      <span class="lk" style="background:var(--fc-lt);color:var(--fc-dk)">🔒 factory123</span>
+    </div>
+    <div class="scard" onclick="openLogin('sachin')">
+      <div class="ico" style="background:var(--sa-lt)">👤</div>
+      <h3 style="color:var(--sa-dk)">Sachin Sir</h3>
+      <p>Raw in/out, assembly, QC and dispatch to Deshpande</p>
+      <span class="lk" style="background:var(--sa-lt);color:var(--sa-dk)">🔒 sachin456</span>
+    </div>
+    <div class="scard" onclick="openLogin('deshpande')">
+      <div class="ico" style="background:var(--de-lt)">📦</div>
+      <h3 style="color:var(--de-dk)">Deshpande Module</h3>
+      <p>Final assembly, QC testing, packing and stock</p>
+      <span class="lk" style="background:var(--de-lt);color:var(--de-dk)">🔒 deshpande789</span>
+    </div>
+    <div class="scard" onclick="openLogin('manager')">
+      <div class="ico" style="background:var(--mg-lt)">👑</div>
+      <h3 style="color:var(--mg-dk)">Manager</h3>
+      <p>Full access — edit all sections and view everything</p>
+      <span class="lk" style="background:var(--mg-lt);color:var(--mg-dk)">🔒 manager2024</span>
+    </div>
+  </div>
+  <div class="dbtn" onclick="goToDash()">
+    <div><h3>📊 Summary Dashboard</h3><p>Live progress — visible to all, no PIN needed</p></div>
+    <div class="arr">›</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="s-login">
+  <div class="lwrap">
+    <div class="lcard">
+      <div class="lic" id="lic"></div>
+      <h2 id="ltitle"></h2><p class="sub" id="lsub"></p>
+      <div class="lerr" id="lerr">Wrong password. Try again.</div>
+      <input type="password" id="lpwd" placeholder="• • • • • • •" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="bprimary" id="lbtn" onclick="doLogin()">Enter Section</button>
+      <button class="bback" onclick="go('s-home')">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div class="screen" id="s-tracker">
+  <div class="trkhead">
+    <h2 id="ttitle"></h2>
+  </div>
+  <div class="sec-prog-bar" id="spbar">
+    <div class="spb-pct" id="spb-pct">0%</div>
+    <div class="spb-info">
+      <div class="spb-label" id="spb-label">Section progress</div>
+      <div class="spb-track"><div class="spb-fill" id="spb-fill" style="width:0%"></div></div>
+      <div class="spb-stats" id="spb-stats"></div>
+    </div>
+  </div>
+  <div id="tbody"><div class="ld"><div class="spin"></div>Loading from Google Sheets...</div></div>
+  <div class="savebar">
+    <div class="si">
+      <span id="save-info-txt">Saves instantly to Google Sheets</span>
+    </div>
+    <button class="bsave" id="sbtn" onclick="forceSave()">💾 Save Now</button>
+  </div>
+</div>
+
+<!-- MANAGER -->
+<div class="screen" id="s-manager">
+  <div class="trkhead"><h2>👑 Manager — Full Access</h2></div>
+  <div class="mtabs">
+    <div class="mtab on"  onclick="mgrTab('factory',this)">🏭 Factory</div>
+    <div class="mtab"     onclick="mgrTab('sachin',this)">👤 Sachin Sir</div>
+    <div class="mtab"     onclick="mgrTab('deshpande',this)">📦 Deshpande</div>
+    <div class="mtab"     onclick="mgrTab('dashboard',this)">📊 Dashboard</div>
+  </div>
+  <div class="sec-prog-bar" id="mspbar">
+    <div class="spb-pct" id="mspb-pct">0%</div>
+    <div class="spb-info">
+      <div class="spb-label" id="mspb-label">Section progress</div>
+      <div class="spb-track"><div class="spb-fill" id="mspb-fill" style="width:0%"></div></div>
+      <div class="spb-stats" id="mspb-stats"></div>
+    </div>
+  </div>
+  <div id="mbody"><div class="ld"><div class="spin"></div>Loading...</div></div>
+  <div class="savebar">
+    <div class="si"><span id="mgr-save-txt">Saves instantly to Google Sheets</span></div>
+    <button class="bsave" style="background:var(--mg)" onclick="forceSave()">💾 Save Now</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="s-dash">
+  <div class="trkhead">
+    <h2>📊 Summary Dashboard</h2>
+    <button class="bback" style="width:auto;padding:7px 16px" onclick="go('s-home')">← Home</button>
+  </div>
+  <div id="dbody"><div class="ld"><div class="spin"></div>Loading from Google Sheets...</div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// ⚙️  PASTE YOUR WEB APP URL BELOW (or enter it in the setup box on screen)
+// ═══════════════════════════════════════════════
+let SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFUZfwuQZRAvGtwz2FHGJ4UnsIWUWL01tWeOu09ib3BTiCgL4g-KIY3Cf4P5w3cPZz/exec";
+
+const PWD = {factory:'factory123',sachin:'sachin456',deshpande:'deshpande789',manager:'manager2024'};
+const META = {
+  factory:  {n:'Factory',         i:'🏭',c:'var(--fc)',lt:'var(--fc-lt)',dk:'var(--fc-dk)'},
+  sachin:   {n:'Sachin Sir',      i:'👤',c:'var(--sa)',lt:'var(--sa-lt)',dk:'var(--sa-dk)'},
+  deshpande:{n:'Deshpande Module',i:'📦',c:'var(--de)',lt:'var(--de-lt)',dk:'var(--de-dk)'},
+  manager:  {n:'Manager',         i:'👑',c:'var(--mg)',lt:'var(--mg-lt)',dk:'var(--mg-dk)'},
+};
+
+const FI={
+  'Electronics':['MB 10S Rectifier','M7 Diode','5.1V/0.5W SMD Zener','24V/0.5W SMD Zener','Cap 4.7uF/50V SMD','Cap 100uF/50V SMD','Cap 0.47uF/300VAC','IC 555 SMD','Resistor 4.7K SMD 1206','Resistor 10K SMD 1206','Resistor 470K SMD 1206','Resistor 47K SMD 0805','Resistor 100K SMD 0805','Resistor 270E/2W','Resistor 150K SMD 0805','Transistor BC847','Red LED SMD (Everlight)','Buzzer Coil','Piezo Element','Red Wire 7/0.040mm','Black Wire 7/0.040mm','Green Wire 7/0.040mm','PCB KS-Z01','PCB 1 LED'],
+  'Moulding':['Buzzer Brown Body','Buzzer White Body','Buzzer Reflector','Buzzer Ring','Buzzer Leo Washer','Buzzer Cap (As Per Colour)','Buzzer Reflector (2)','Cap Threaded Ring','Piezo Moulding','Buzzer Partition Plate'],
+  'Sticker':['Laser Printing','Black Mimic Sticker','QC Tested Sticker'],
+  'Box':['Buzzer Box Yellow','3 Ply Mimic White Box','Box 16"x16"x18"'],
+  'Other':['10mm Hexagon/Screw','Fevikwick','Chloroform','Silicon','Ready Wires','Ready CKT','Ready Cap','Ready 1 LED Block'],
+  'Tools':['Solder Iron','Solder Wire','Cutter','Hammer','Screw Driver','Testing Board'],
+};
+const SI={
+  'Electronics':['MB 10S Rectifier','M7 Diode','5.1V/0.5W SMD Zener','24V/0.5W SMD Zener','Cap 4.7uF/50V SMD','Cap 100uF/50V SMD','Cap 0.47uF/300VAC','IC 555 SMD','Resistor 4.7K SMD 1206','Resistor 10K SMD 1206','Resistor 470K SMD 1206','Resistor 47K SMD 0805','Resistor 100K SMD 0805','Resistor 270E/2W','Resistor 150K SMD 0805','Transistor BC847','Red LED SMD (Everlight)','Buzzer Coil','Piezo Element','Red Wire 7/0.040mm','Black Wire 7/0.040mm','Green Wire 7/0.040mm','PCB KS-Z01','PCB 1 LED'],
+  'Moulding':['Buzzer Brown Body','Buzzer White Body'],
+  'Other':['10mm Hexagon/Screw'],
+};
+const DI={
+  'Semi-Finished (from Sachin)':['Semi-Finished Assembly Unit'],
+  'Moulding (from Factory)':['Buzzer Reflector','Buzzer Ring','Buzzer Leo Washer','Buzzer Cap (As Per Colour)','Cap Threaded Ring','Piezo Moulding','Buzzer Partition Plate'],
+  'Sticker (from Factory)':['QC Tested Sticker'],
+};
+const FC=[
+  {k:'qty_ord',  l:'Qty Ordered',        t:'num', ph:'Order',   pc:'#1565C0',w:1},
+  {k:'ord_date', l:'Order Date',         t:'date',ph:'Order',   pc:'#1565C0',w:1},
+  {k:'qty_recv', l:'Qty Received',       t:'num', ph:'Receive', pc:'#2E7D32',w:1},
+  {k:'recv_date',l:'Received Date',      t:'date',ph:'Receive', pc:'#2E7D32',w:1},
+  {k:'qc_pass',  l:'QC Pass',            t:'num', ph:'QC',      pc:'#6A1B9A',w:1},
+  {k:'qc_fail',  l:'QC Fail',            t:'num', ph:'QC',      pc:'#6A1B9A',w:0},
+  {k:'qc_date',  l:'QC Date',            t:'date',ph:'QC',      pc:'#6A1B9A',w:1},
+  {k:'disp_qty', l:'Dispatched→Sachin',  t:'num', ph:'Dispatch',pc:'#EF6C00',w:1},
+  {k:'disp_date',l:'Dispatch Date',      t:'date',ph:'Dispatch',pc:'#EF6C00',w:1},
+  {k:'status',   l:'Status',             t:'stat',ph:'Status',  pc:'#546E7A',w:1},
+  {k:'remarks',  l:'Remarks',            t:'text',ph:'Notes',   pc:'#546E7A',w:0},
+];
+const SC=[
+  {k:'qty_recv', l:'Qty Received',       t:'num', ph:'Raw In',  pc:'#1565C0',w:1},
+  {k:'recv_date',l:'Received Date',      t:'date',ph:'Raw In',  pc:'#1565C0',w:1},
+  {k:'in_raw',   l:'In Raw Qty',         t:'num', ph:'Raw In',  pc:'#1565C0',w:1},
+  {k:'out_raw',  l:'Out Raw Qty',        t:'num', ph:'Raw In',  pc:'#1565C0',w:0},
+  {k:'asm_iq',   l:'Assembly In Qty',    t:'num', ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'asm_id',   l:'Assembly In Date',   t:'date',ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'asm_oq',   l:'Assembly Out Qty',   t:'num', ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'asm_od',   l:'Assembly Out Date',  t:'date',ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'ready_qty',l:'Ready Qty',          t:'num', ph:'QC',      pc:'#00695C',w:1},
+  {k:'qc_pass',  l:'QC Pass',            t:'num', ph:'QC',      pc:'#00695C',w:1},
+  {k:'qc_fail',  l:'QC Fail',            t:'num', ph:'QC',      pc:'#00695C',w:0},
+  {k:'disp_qty', l:'Dispatched→Deshpande',t:'num',ph:'Dispatch',pc:'#EF6C00',w:1},
+  {k:'disp_date',l:'Dispatch Date',      t:'date',ph:'Dispatch',pc:'#EF6C00',w:1},
+  {k:'status',   l:'Status',             t:'stat',ph:'Status',  pc:'#546E7A',w:1},
+  {k:'remarks',  l:'Remarks',            t:'text',ph:'Notes',   pc:'#546E7A',w:0},
+];
+const DC=[
+  {k:'qty_recv', l:'Qty Received',       t:'num', ph:'Receive', pc:'#2E7D32',w:1},
+  {k:'recv_date',l:'Received Date',      t:'date',ph:'Receive', pc:'#2E7D32',w:1},
+  {k:'asm_sq',   l:'Assembly Started',   t:'num', ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'asm_sd',   l:'Started Date',       t:'date',ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'asm_rq',   l:'Assembly Ready',     t:'num', ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'asm_rd',   l:'Ready Date',         t:'date',ph:'Assembly',pc:'#6A1B9A',w:1},
+  {k:'qc_tested',l:'QC Tested',          t:'num', ph:'QC',      pc:'#00695C',w:1},
+  {k:'qc_pass',  l:'QC Pass',            t:'num', ph:'QC',      pc:'#00695C',w:1},
+  {k:'qc_fail',  l:'QC Fail',            t:'num', ph:'QC',      pc:'#00695C',w:0},
+  {k:'stk_packed',l:'Stock / Packed',    t:'num', ph:'Pack',    pc:'#0D47A1',w:1},
+  {k:'pack_date',l:'Packed Date',        t:'date',ph:'Pack',    pc:'#0D47A1',w:1},
+  {k:'status',   l:'Status',             t:'stat',ph:'Status',  pc:'#546E7A',w:1},
+  {k:'remarks',  l:'Remarks',            t:'text',ph:'Notes',   pc:'#546E7A',w:0},
+];
+const STATUSES=['Pending','In Progress','Ready','QC Done','Dispatched','Complete'];
+const CFG={factory:{items:FI,cols:FC},sachin:{items:SI,cols:SC},deshpande:{items:DI,cols:DC}};
+
+// ═══════ STATE ═══════
+const LS='dg_v3_local';
+let DB={};
+let curUser=null;
+let saveTimer=null;
+let pendingSaves={};
+
+// ═══════ SETUP ═══════
+function saveScriptUrl(){
+  const url=document.getElementById('setup-url').value.trim();
+  if(!url||!url.includes('script.google.com')){alert('Please paste a valid Google Apps Script URL');return;}
+  SCRIPT_URL=url;
+  localStorage.setItem('dg_script_url',url);
+  document.getElementById('setup-banner').style.display='none';
+  alert('Connected! Data will now sync across all phones.');
+}
+function initSetupBanner(){
+  const banner=document.getElementById('setup-banner');
+  if(SCRIPT_URL){
+    banner.style.display='none';
+  } else {
+    banner.style.display='block';
+  }
+}
+
+// ═══════ STORAGE — Google Sheets + localStorage fallback ═══════
+function loadLocal(){try{const r=localStorage.getItem(LS);if(r)DB=JSON.parse(r);}catch(e){DB={};}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
+
+async function loadFromSheets(){
+  if(!SCRIPT_URL){loadLocal();return;}
+  setSyncStatus('saving','⟳ Loading...');
+  try{
+    const res=await fetch(SCRIPT_URL+'?t='+Date.now());
+    const json=await res.json();
+    if(json.status==='ok'){
+      DB=json.data||{};
+      saveLocal();
+      setSyncStatus('ok','⬤ Synced');
+    } else { throw new Error(json.msg); }
+  }catch(e){
+    loadLocal();
+    setSyncStatus('err','⚠ Offline — local save');
+  }
+}
+
+async function saveRowToSheets(rk){
+  if(!SCRIPT_URL){saveLocal();showLocalSaved();return;}
+  setSyncStatus('saving','⟳ Saving...');
+  try{
+    await fetch(SCRIPT_URL,{
+      method:'POST',
+      body:JSON.stringify({key:rk,data:DB[rk]||{}}),
+    });
+    saveLocal();
+    setSyncStatus('ok','⬤ Saved to Sheets');
+    setTimeout(()=>setSyncStatus('ok','⬤ Synced'),2000);
+  }catch(e){
+    saveLocal();
+    setSyncStatus('err','⚠ Saved locally (offline)');
+  }
+}
+
+function setSyncStatus(type,msg){
+  const el=document.getElementById('sync-lbl');
+  if(!el)return;
+  el.textContent=msg;
+  el.className='sync-status';
+  if(type==='ok')el.classList.add('sync-ok');
+  else if(type==='saving')el.classList.add('sync-saving');
+  else el.classList.add('sync-err');
+}
+function showLocalSaved(){
+  setSyncStatus('ok','⬤ Saved locally');
+  setTimeout(()=>setSyncStatus('ok','⬤ Ready'),1500);
+}
+
+// ═══════ UTIL ═══════
+function rkey(sec,cat,item){return sec+'|'+cat+'|'+item;}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function logout(){curUser=null;document.getElementById('navr').style.display='none';go('s-home');renderHomeProgress();}
+function pctColor(p){return p===100?'var(--ok)':p>=50?'#EF6C00':p>0?'var(--fc)':'var(--tx3)';}
+
+function rowPct(row,cols){
+  const wc=cols.filter(c=>c.w);
+  const f=wc.filter(c=>{const v=row[c.k];return v&&v!==''&&v!=='Pending';}).length;
+  return wc.length?Math.round(f/wc.length*100):0;
+}
+function secStats(sec){
+  const cfg=CFG[sec];
+  let total=0,filled=0,complete=0,dispatched=0,inprogress=0;
+  Object.entries(cfg.items).forEach(([cat,items])=>{
+    items.forEach(item=>{
+      total++;
+      const row=DB[rkey(sec,cat,item)]||{};
+      const p=rowPct(row,cfg.cols);
+      if(p>0)filled++;if(p===100)complete++;
+      if(row.status==='Dispatched')dispatched++;
+      if(['In Progress','Ready','QC Done'].includes(row.status))inprogress++;
+    });
+  });
+  const pct=total?Math.round(filled/total*100):0;
+  return{total,filled,complete,dispatched,inprogress,pct,pending:total-filled};
+}
+
+function renderHomeProgress(){
+  const secs=['factory','sachin','deshpande'];
+  let html='';
+  secs.forEach(sec=>{
+    const m=META[sec],st=secStats(sec),pc=pctColor(st.pct);
+    html+=`<div class="hp-card">
+      <div class="pct-big" style="color:${pc}">${st.pct}%</div>
+      <div class="hp-info">
+        <div class="sn">${m.i} ${m.n}</div>
+        <div class="hp-track"><div class="hp-fill" style="width:${st.pct}%;background:${pc}"></div></div>
+        <div style="font-size:10px;color:var(--tx3);margin-top:3px">${st.filled}/${st.total} items updated</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('home-progress').innerHTML=html;
+}
+
+function updateSPB(sec,pctId,fillId,statsId){
+  const st=secStats(sec),pc=pctColor(st.pct);
+  const ep=document.getElementById(pctId),ef=document.getElementById(fillId),es=document.getElementById(statsId);
+  if(ep){ep.textContent=st.pct+'%';ep.style.color=pc;}
+  if(ef){ef.style.width=st.pct+'%';ef.style.background=pc;}
+  if(es){es.innerHTML=`
+    <span class="spb-stat"><b style="color:var(--ok)">${st.complete}</b> complete</span>
+    <span class="spb-stat"><b style="color:var(--warn)">${st.inprogress}</b> in progress</span>
+    <span class="spb-stat"><b style="color:#EF6C00">${st.dispatched}</b> dispatched</span>
+    <span class="spb-stat"><b style="color:var(--tx3)">${st.pending}</b> pending</span>`;}
+}
+
+// ═══════ LOGIN ═══════
+function openLogin(sec){
+  curUser=sec;
+  const m=META[sec];
+  document.getElementById('lic').textContent=m.i;
+  document.getElementById('ltitle').textContent=m.n;
+  document.getElementById('lsub').textContent='Enter your PIN to access this section';
+  document.getElementById('lerr').style.display='none';
+  document.getElementById('lpwd').value='';
+  document.getElementById('lbtn').style.background=m.c;
+  go('s-login');
+  setTimeout(()=>document.getElementById('lpwd').focus(),150);
+}
+async function doLogin(){
+  const pwd=document.getElementById('lpwd').value.trim();
+  if(pwd!==PWD[curUser]){document.getElementById('lerr').style.display='block';document.getElementById('lpwd').value='';return;}
+  document.getElementById('lerr').style.display='none';
+  const m=META[curUser];
+  const b=document.getElementById('nbadge');
+  b.textContent=m.i+' '+m.n;b.style.background=m.lt;b.style.color=m.dk;
+  document.getElementById('navr').style.display='flex';
+  setSyncStatus('saving','⟳ Loading...');
+  await loadFromSheets();
+  if(curUser==='manager'){go('s-manager');mgrTab('factory',document.querySelector('.mtab'));}
+  else{go('s-tracker');renderTracker(curUser);}
+}
+
+// ═══════ TRACKER ═══════
+function renderTracker(sec){
+  const m=META[sec];
+  document.getElementById('ttitle').innerHTML=`${m.i} ${m.n}`;
+  document.getElementById('sbtn').style.background=m.c;
+  document.getElementById('spbar').style.borderLeft=`4px solid ${m.c}`;
+  updateSPB(sec,'spb-pct','spb-fill','spb-stats');
+  const cfg=CFG[sec];
+  let html='';
+  Object.entries(cfg.items).forEach(([cat,items])=>{
+    html+=`<div class="cat-blk">
+      <div class="cat-lbl" style="background:${m.lt};color:${m.dk}">${cat.toUpperCase()}</div>
+      <div class="tblwrap">${buildTable(sec,cat,items,cfg.cols)}</div>
+    </div>`;
+  });
+  document.getElementById('tbody').innerHTML=html;
+}
+
+function buildTable(sec,cat,items,cols){
+  let th=`<thead><tr><th class="mth">Material</th>`;
+  cols.forEach(c=>{th+=`<th style="background:${c.pc}"><span class="phlbl">${c.ph}</span>${c.l}</th>`;});
+  th+=`<th style="background:#37474F">Progress</th></tr></thead>`;
+  let tb=`<tbody>`;
+  items.forEach(item=>{
+    const rk=rkey(sec,cat,item),row=DB[rk]||{};
+    const pct=rowPct(row,cols),pc=pctColor(pct);
+    tb+=`<tr><td class="mtd">${item}</td>`;
+    cols.forEach(c=>{
+      const v=row[c.k]||'';
+      const fid=('f_'+rk+'_'+c.k).replace(/[^a-zA-Z0-9]/g,'_');
+      if(c.t==='num'){
+        tb+=`<td><input type="number" id="${fid}" value="${v}" min="0" oninput="upd('${rk}','${c.k}',this.value,'${sec}')"></td>`;
+      }else if(c.t==='date'){
+        tb+=`<td><input type="date" id="${fid}" value="${v}" onchange="upd('${rk}','${c.k}',this.value,'${sec}')"></td>`;
+      }else if(c.t==='stat'){
+        const opts=STATUSES.map(s=>`<option${v===s?' selected':''}>${s}</option>`).join('');
+        tb+=`<td><select class="ss" onchange="upd('${rk}','${c.k}',this.value,'${sec}')">${opts}</select></td>`;
+      }else{
+        tb+=`<td><textarea class="ri" oninput="upd('${rk}','${c.k}',this.value,'${sec}')">${v}</textarea></td>`;
+      }
+    });
+    const rpid='rp_'+rk.replace(/[^a-zA-Z0-9]/g,'_');
+    tb+=`<td><div class="row-pct" id="${rpid}">
+      <span class="rp-num" style="color:${pc}">${pct}%</span>
+      <div class="rp-bar"><div class="rp-fill" style="width:${pct}%;background:${pc}"></div></div>
+    </div></td></tr>`;
+  });
+  return `<table>${th}${tb}</table>`;
+}
+
+function upd(rk,col,val,sec){
+  if(!DB[rk])DB[rk]={};
+  DB[rk][col]=val;
+
+  // instant row % update
+  const cfg=CFG[sec],row=DB[rk],pct=rowPct(row,cfg.cols),pc=pctColor(pct);
+  const rpid='rp_'+rk.replace(/[^a-zA-Z0-9]/g,'_');
+  const rpEl=document.getElementById(rpid);
+  if(rpEl)rpEl.innerHTML=`<span class="rp-num" style="color:${pc}">${pct}%</span>
+    <div class="rp-bar"><div class="rp-fill" style="width:${pct}%;background:${pc}"></div></div>`;
+
+  // instant section % update
+  if(curUser==='manager') updateSPB(sec,'mspb-pct','mspb-fill','mspb-stats');
+  else updateSPB(sec,'spb-pct','spb-fill','spb-stats');
+
+  setSyncStatus('saving','⟳ Saving...');
+
+  // debounce save — 1 second after last keystroke
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    await saveRowToSheets(rk);
+    renderHomeProgress();
+  },1000);
+}
+
+async function forceSave(){
+  saveLocal();
+  if(SCRIPT_URL){
+    setSyncStatus('saving','⟳ Saving all...');
+    const keys=Object.keys(DB);
+    for(const rk of keys){
+      try{
+        await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({key:rk,data:DB[rk]})});
+      }catch(e){}
+    }
+    setSyncStatus('ok','⬤ All saved');
+  }
+}
+
+// ═══════ MANAGER ═══════
+function mgrTab(tab,el){
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('on'));
+  if(el)el.classList.add('on');
+  const pb=document.getElementById('mspbar');
+  if(tab==='dashboard'){pb.style.display='none';renderDashInto(document.getElementById('mbody'));return;}
+  pb.style.display='flex';pb.style.borderLeft=`4px solid ${META[tab].c}`;
+  updateSPB(tab,'mspb-pct','mspb-fill','mspb-stats');
+  const cfg=CFG[tab],m=META[tab];
+  let html='';
+  Object.entries(cfg.items).forEach(([cat,items])=>{
+    html+=`<div class="cat-blk">
+      <div class="cat-lbl" style="background:${m.lt};color:${m.dk}">${cat.toUpperCase()}</div>
+      <div class="tblwrap">${buildTable(tab,cat,items,cfg.cols)}</div>
+    </div>`;
+  });
+  document.getElementById('mbody').innerHTML=html;
+}
+
+// ═══════ DASHBOARD ═══════
+async function goToDash(){
+  go('s-dash');
+  document.getElementById('dbody').innerHTML='<div class="ld"><div class="spin"></div>Loading from Google Sheets...</div>';
+  await loadFromSheets();
+  renderDashInto(document.getElementById('dbody'));
+}
+function pillHTML(v){
+  if(!v||v==='Pending')return`<span class="pill pp">Pending</span>`;
+  if(v==='Complete')return`<span class="pill pd">Complete</span>`;
+  if(v==='Dispatched')return`<span class="pill pds">Dispatched</span>`;
+  return`<span class="pill pi">${v||'Pending'}</span>`;
+}
+function nv(v){return v&&parseInt(v)>0?`<span class="nv">${v}</span>`:`<span class="ev">—</span>`;}
+function dv(v){return v?`<span class="dv">${v}</span>`:`<span class="ev">—</span>`;}
+
+function renderDashInto(container){
+  let tot=0,totF=0,totC=0,totD=0;
+  ['factory','sachin','deshpande'].forEach(sec=>{const st=secStats(sec);tot+=st.total;totF+=st.filled;totC+=st.complete;totD+=st.dispatched;});
+  const ovPct=tot?Math.round(totF/tot*100):0,ovC=pctColor(ovPct);
+
+  let html=`<div class="kpirow">
+    <div class="kpi"><div class="num">${tot}</div><div class="lbl">Total Items</div></div>
+    <div class="kpi"><div class="num" style="color:var(--ok)">${totF}</div><div class="lbl">Updated</div></div>
+    <div class="kpi"><div class="num" style="color:var(--warn)">${tot-totF}</div><div class="lbl">Pending</div></div>
+    <div class="kpi"><div class="num" style="color:var(--ok)">${totC}</div><div class="lbl">Complete</div></div>
+    <div class="kpi"><div class="num" style="color:#EF6C00">${totD}</div><div class="lbl">Dispatched</div></div>
+    <div class="kpi"><div class="num" style="color:${ovC}">${ovPct}%</div><div class="lbl">Overall</div></div>
+  </div>
+  <div class="flow-bx" style="border-left:4px solid ${ovC}">
+    <h3>OVERALL PRODUCTION PROGRESS — ${ovPct}%</h3>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+      <span style="font-size:30px;font-weight:700;color:${ovC}">${ovPct}%</span>
+      <div style="flex:1"><div class="ptrack" style="height:12px"><div class="pfill" style="width:${ovPct}%;background:${ovC};height:12px"></div></div>
+      <div style="font-size:11px;color:var(--tx2);margin-top:5px">${totF} of ${tot} items have data entered</div></div>
+    </div>
+    <div class="flowr">
+      <div class="fn" style="border-color:var(--fc);color:var(--fc-dk)">🏭 Factory<br><small>${secStats('factory').pct}%</small></div>
+      <div class="fa">→</div>
+      <div class="fn" style="border-color:var(--sa);color:var(--sa-dk)">👤 Sachin Sir<br><small>${secStats('sachin').pct}%</small></div>
+      <div class="fa">→</div>
+      <div class="fn" style="border-color:var(--de);color:var(--de-dk)">📦 Deshpande<br><small>${secStats('deshpande').pct}%</small></div>
+      <div class="fa">→</div>
+      <div class="fn" style="border-color:var(--ok);color:var(--ok)">✅ Final Product</div>
+    </div>
+  </div>
+  <div class="ssumgrid">`;
+
+  [{sec:'factory',cols:FC},{sec:'sachin',cols:SC},{sec:'deshpande',cols:DC}].forEach(({sec,cols})=>{
+    const m=META[sec],st=secStats(sec),pc=pctColor(st.pct);
+    let cr='';
+    Object.entries(CFG[sec].items).forEach(([cat,items])=>{
+      let cf=0;items.forEach(item=>{const p=rowPct(DB[rkey(sec,cat,item)]||{},CFG[sec].cols);if(p>0)cf++;});
+      cr+=`<div class="crow"><span class="cl">${cat}</span><span class="cv">${cf}/${items.length}</span></div>`;
+    });
+    html+=`<div class="ssum">
+      <div class="ssum-hd"><div class="sico" style="background:${m.lt}">${m.i}</div><h3>${m.n}</h3><span class="pctbig" style="color:${pc}">${st.pct}%</span></div>
+      <div class="ptrack"><div class="pfill" style="width:${st.pct}%;background:${pc}"></div></div>
+      ${cr}
+      <div class="mini-stats">
+        <div class="mstat"><div class="mv" style="color:var(--ok)">${st.complete}</div><div class="ml">Complete</div></div>
+        <div class="mstat"><div class="mv" style="color:var(--warn)">${st.inprogress}</div><div class="ml">Active</div></div>
+        <div class="mstat"><div class="mv" style="color:#EF6C00">${st.dispatched}</div><div class="ml">Dispatched</div></div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  // detailed tables
+  [{sec:'factory',cols:FC},{sec:'sachin',cols:SC},{sec:'deshpande',cols:DC}].forEach(({sec,cols})=>{
+    const m=META[sec];
+    html+=`<div class="dsec"><div class="dsec-title" style="background:${m.lt};color:${m.dk}">${m.i} ${m.n} — Full Detail</div>`;
+    Object.entries(CFG[sec].items).forEach(([cat,items])=>{
+      html+=`<div style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.07em;color:${m.dk};background:${m.lt};display:inline-block;padding:3px 10px;border-radius:6px;margin-bottom:5px">${cat.toUpperCase()}</div>
+        <div class="dtblwrap"><table class="dtbl"><thead><tr><th>Material</th>`;
+      cols.filter(c=>c.t!=='text').forEach(c=>{html+=`<th>${c.l}</th>`;});
+      html+=`<th>%</th><th>Notes</th></tr></thead><tbody>`;
+      items.forEach(item=>{
+        const row=DB[rkey(sec,cat,item)]||{},pct=rowPct(row,cols),pc=pctColor(pct);
+        html+=`<tr><td>${item}</td>`;
+        cols.filter(c=>c.t!=='text').forEach(c=>{
+          const v=row[c.k]||'';
+          if(c.t==='stat')html+=`<td>${pillHTML(v)}</td>`;
+          else if(c.t==='date')html+=`<td>${dv(v)}</td>`;
+          else html+=`<td>${nv(v)}</td>`;
+        });
+        html+=`<td><span style="font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:${pc}">${pct}%</span></td>`;
+        html+=`<td style="font-size:10px;color:var(--tx2)">${row.remarks||'—'}</td></tr>`;
+      });
+      html+=`</tbody></table></div></div>`;
+    });
+    html+=`</div>`;
+  });
+
+  container.innerHTML=html;
+}
+
+// ═══════ INIT ═══════
+loadLocal();
+initSetupBanner();
+renderHomeProgress();
+</script>
+</body>
+</html>
